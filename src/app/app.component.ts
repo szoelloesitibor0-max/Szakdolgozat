@@ -15,6 +15,7 @@ import { GameService } from './game/game.service';
 import { GameStateStorageService } from './game/game-state-storage.service';
 import { GameState } from './game/game.state.model';
 import { UserService } from './user/user.service';
+import { offlineDemoMode } from './app-mode';
 
 @Component({
   selector: 'app-root',
@@ -25,6 +26,7 @@ import { UserService } from './user/user.service';
 })
 export class AppComponent {
   readonly user$: AuthService['user$'];
+  readonly offlineDemoMode = offlineDemoMode;
   gameNavigationLocked = false;
   isGamePage = false;
   navigationStateError = '';

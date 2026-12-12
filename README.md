@@ -31,12 +31,25 @@ To create a Windows NSIS installer, run:
 npm run desktop:build
 ```
 
-The installer is written to `release/Svindli-Setup-0.0.0.exe`. The installer
-is unsigned, so Windows may display a SmartScreen warning. The packaged
+The installer is written to `release/Svindli-Setup-0.0.0.exe`. Both Windows
+builds are unsigned, so Windows may display a SmartScreen warning. The packaged
 application loads the production Angular browser build through its own secure
 `svindli://` protocol. Firebase-backed features still require network access
 and use the Firebase project configured for the application. The Electron
 wrapper does not include Firebase administrator credentials.
+
+To build a portable Windows x64 demo executable that works offline, run:
+
+```bash
+npm run desktop:portable
+```
+
+The executable is written to `release/Svindli-Portable-0.0.0.exe`. It opens
+automatically as a local demo player with seeded profile, coins, and leaderboard
+entries. Game results and store changes persist on that machine. This build
+does not initialize Firebase; login/registration and live Firebase data are not
+available. Its demo data is separate from the online build's account data, and
+the app uses local/system fonts so it does not fetch fonts from the internet.
 
 ## Code scaffolding
 

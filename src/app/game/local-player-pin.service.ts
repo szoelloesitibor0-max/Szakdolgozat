@@ -1,5 +1,6 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { offlineDemoMode } from '../app-mode';
 
 interface PinCredential {
   salt: string;
@@ -15,7 +16,9 @@ interface StoredPinCredentials {
   providedIn: 'root',
 })
 export class LocalPlayerPinService {
-  private readonly storageKey = 'svindli-local-player-pins-v1';
+  private readonly storageKey = offlineDemoMode
+    ? 'svindli-offline-demo-local-player-pins-v1'
+    : 'svindli-local-player-pins-v1';
   private readonly isBrowser: boolean;
 
   constructor(@Inject(PLATFORM_ID) platformId: object) {

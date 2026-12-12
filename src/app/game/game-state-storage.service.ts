@@ -1,13 +1,16 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { offlineDemoMode } from '../app-mode';
 import { GameState } from './game.state.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GameStateStorageService {
-  private readonly storageKey = 'svindli-current-game-v1';
+  private readonly storageKey = offlineDemoMode
+    ? 'svindli-offline-demo-current-game-v1'
+    : 'svindli-current-game-v1';
   private readonly isBrowser: boolean;
   private readonly gameStateSubject = new BehaviorSubject<GameState | null>(null);
   readonly gameState$ = this.gameStateSubject.asObservable();

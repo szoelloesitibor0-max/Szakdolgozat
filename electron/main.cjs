@@ -32,11 +32,13 @@ function createWindow() {
     },
   });
 
-  const allowedOrigin = app.isPackaged
-    ? `${appScheme}://app`
-    : new URL(developmentUrl).origin;
+  const allowedOrigin = new URL(developmentUrl).origin;
   window.webContents.on('will-navigate', (event, url) => {
-    if (new URL(url).origin !== allowedOrigin) {
+    const navigationUrl = new URL(url);
+    const isAllowedOrigin = app.isPackaged
+      ? navigationUrl.protocol === `${appScheme}:` && navigationUrl.hostname === 'app'
+      : navigationUrl.origin === allowedOrigin;
+    if (!isAllowedOrigin) {
       event.preventDefault();
     }
   });
@@ -47,7 +49,7 @@ function createWindow() {
       console.error('Failed to load the Angular development server.', error);
     });
   } else {
-    void window.loadURL(`${appScheme}://app/`).catch(error => {
+    void window.loadURL(`${appScheme}://app/main`).catch(error => {
       console.error('Failed to load the packaged Angular application.', error);
     });
   }
@@ -83,6 +85,10 @@ app.whenReady().then(() => {
         !filePath.startsWith(`${rendererRoot}${path.sep}`)
       ) {
         return new Response('Not found', { status: 404 });
+      }
+
+      if (existsSync(filePath) && statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, 'index.html');
       }
 
       if (!existsSync(filePath) || !statSync(filePath).isFile()) {

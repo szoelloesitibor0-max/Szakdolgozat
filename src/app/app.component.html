@@ -43,17 +43,22 @@
     </div>
 
     <div class="nav-auth">
-      <ng-container *ngIf="user$ | async; else guestActions">
-        <button
-          type="button"
-          [disabled]="gameNavigationLocked"
-          (click)="logout()">Kijelentkezés</button>
-      </ng-container>
-      <ng-template #guestActions>
-        <a routerLink="/auth/login" routerLinkActive="active"
-          [attr.aria-disabled]="gameNavigationLocked" [attr.tabindex]="gameNavigationLocked ? -1 : 0">Bejelentkezés</a>
-        <a routerLink="/auth/register" routerLinkActive="active"
-          [attr.aria-disabled]="gameNavigationLocked" [attr.tabindex]="gameNavigationLocked ? -1 : 0">Regisztráció</a>
+      <span *ngIf="offlineDemoMode; else authActions" class="offline-demo-label">
+        Offline demó · helyi adatok
+      </span>
+      <ng-template #authActions>
+        <ng-container *ngIf="user$ | async; else guestActions">
+          <button
+            type="button"
+            [disabled]="gameNavigationLocked"
+            (click)="logout()">Kijelentkezés</button>
+        </ng-container>
+        <ng-template #guestActions>
+          <a routerLink="/auth/login" routerLinkActive="active"
+            [attr.aria-disabled]="gameNavigationLocked" [attr.tabindex]="gameNavigationLocked ? -1 : 0">Bejelentkezés</a>
+          <a routerLink="/auth/register" routerLinkActive="active"
+            [attr.aria-disabled]="gameNavigationLocked" [attr.tabindex]="gameNavigationLocked ? -1 : 0">Regisztráció</a>
+        </ng-template>
       </ng-template>
     </div>
   </nav>

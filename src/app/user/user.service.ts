@@ -1,6 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, isDevMode, PLATFORM_ID } from '@angular/core';
-import { User as FirebaseUser } from '@angular/fire/auth';
 import {
   Firestore,
   collection,
@@ -28,33 +27,26 @@ import {
   take,
   tap,
 } from 'rxjs';
-import { AuthService } from '../auth/auth.service';
+import { AuthService, AuthUser } from '../auth/auth.service';
+import { offlineDemoMode } from '../app-mode';
 import { LeaderboardEntry, User } from './user.model';
+import { OfflineDemoService } from './offline-demo.service';
+import { calculateWinReward } from './user-rewards';
 import {
   DEFAULT_BACKGROUND_ID,
   DEFAULT_CARD_BACK_ID,
   STORE_ITEMS,
 } from '../store/store.catalog';
 
-export function calculateWinReward(
-  outcome: 'win' | 'loss' | 'draw',
-  mode: 'computer' | 'human'
-): { coins: number; points: number } {
-  if (outcome !== 'win') {
-    return { coins: 0, points: 0 };
-  }
-
-  return {
-    coins: 15,
-    points: mode === 'human' ? 15 : 0,
-  };
-}
+export { calculateWinReward } from './user-rewards';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
-  private readonly firestore = isPlatformBrowser(inject(PLATFORM_ID)) ? inject(Firestore) : null;
+  private readonly firestore = isPlatformBrowser(inject(PLATFORM_ID)) && !offlineDemoMode
+    ? inject(Firestore, { optional: true })
+    : null;
 
   private readonly userSubject = new BehaviorSubject<User | null>(null);
   readonly currentUser$ = this.userSubject.asObservable();
@@ -79,7 +71,7 @@ export class UserService {
     return this.currentUserSnapshot?.id;
   }
 
-  constructor(authService: AuthService) {
+  constructor(authService: AuthService, private readonly offlineDemo: OfflineDemoService) {
     authService.user$
       .pipe(
         tap(() => this.errorSubject.next(null)),
@@ -87,6 +79,20 @@ export class UserService {
           if (!authUser) {
             this.loadingSubject.next(false);
             return of(null);
+          }
+
+          if (offlineDemoMode) {
+            this.loadingSubject.next(true);
+            return defer(() => of(this.offlineDemo.loadProfile())).pipe(
+              catchError(error => {
+                console.error('Failed to load the local demo profile.', error);
+                this.errorSubject.next(
+                  'Nem sikerült betölteni a helyi demóprofilt. Ellenőrizd az alkalmazás helyi adatait.'
+                );
+                return of(null);
+              }),
+              finalize(() => this.loadingSubject.next(false))
+            );
           }
 
           if (!this.firestore) {
@@ -109,7 +115,7 @@ export class UserService {
       .subscribe(user => this.userSubject.next(user));
   }
 
-  private async loadOrCreateProfile(authUser: FirebaseUser, firestore: Firestore): Promise<User> {
+  private async loadOrCreateProfile(authUser: AuthUser, firestore: Firestore): Promise<User> {
     const profileRef = doc(firestore, 'users', authUser.uid);
     const profileSnapshot = await getDoc(profileRef);
 
@@ -243,6 +249,14 @@ export class UserService {
     outcome: 'win' | 'loss' | 'draw',
     mode: 'computer' | 'human'
   ): Promise<boolean> {
+    if (offlineDemoMode) {
+      const recorded = this.offlineDemo.recordGameResult(userId, gameId, outcome, mode);
+      if (recorded) {
+        this.userSubject.next(this.offlineDemo.loadProfile());
+      }
+      return recorded;
+    }
+
     if (!this.firestore) {
       throw new Error('Firestore is unavailable outside the browser.');
     }
@@ -329,6 +343,11 @@ export class UserService {
   }
 
   async purchaseStoreItem(itemId: string): Promise<void> {
+    if (offlineDemoMode) {
+      this.userSubject.next(this.offlineDemo.purchaseStoreItem(itemId));
+      return;
+    }
+
     const item = STORE_ITEMS.find(entry => entry.id === itemId);
     if (!item) {
       throw new Error('Unknown store item.');
@@ -374,6 +393,11 @@ export class UserService {
   }
 
   async equipStoreItem(itemId: string): Promise<void> {
+    if (offlineDemoMode) {
+      this.userSubject.next(this.offlineDemo.equipStoreItem(itemId));
+      return;
+    }
+
     const item = STORE_ITEMS.find(entry => entry.id === itemId);
     if (!item) {
       throw new Error('Unknown store item.');
@@ -412,6 +436,10 @@ export class UserService {
   }
 
   async loadLeaderboard(): Promise<LeaderboardEntry[]> {
+    if (offlineDemoMode) {
+      return this.offlineDemo.loadLeaderboard();
+    }
+
     if (!this.firestore) {
       throw new Error('Firestore is unavailable outside the browser.');
     }
@@ -497,6 +525,9 @@ export class UserService {
   }
 
   private profileLoadErrorMessage(error: unknown): string {
+    if (offlineDemoMode) {
+      return 'Nem sikerült betölteni a helyi demóprofilt. Ellenőrizd az alkalmazás helyi adatait.';
+    }
     const code = typeof error === 'object' && error !== null && 'code' in error
       ? error.code
       : undefined;

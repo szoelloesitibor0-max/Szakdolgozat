@@ -8,6 +8,7 @@
     "build": "ng build",
     "desktop:dev": "concurrently -k \"ng serve --host 127.0.0.1\" \"wait-on http://127.0.0.1:4200 && electron . --dev\"",
     "desktop:build": "ng build --configuration production && electron-builder --win nsis",
+    "desktop:portable": "ng build --configuration production,offline-demo && electron-builder --win portable --config.win.signAndEditExecutable=false",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ai-simulation": "ng test --watch=false --include=src/app/game/ai-simulation.spec.ts",
@@ -63,6 +64,7 @@
   "build": {
     "appId": "hu.svindli.desktop",
     "productName": "Svindli",
+    "artifactName": "${productName}-Portable-${version}.${ext}",
     "directories": {
       "output": "release"
     },
