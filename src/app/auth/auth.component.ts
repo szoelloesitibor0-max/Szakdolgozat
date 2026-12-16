@@ -44,7 +44,7 @@ export class AuthComponent implements OnInit {
       await this.authService.login(this.email.trim(), this.password);
       await this.router.navigateByUrl(this.getReturnUrl());
     } catch (error) {
-      console.error('Firebase sign-in failed.', error);
+      console.error('Sign-in failed.', error);
       this.errorMessage = this.getAuthErrorMessage(error);
     } finally {
       this.isSubmitting = false;
@@ -59,7 +59,7 @@ export class AuthComponent implements OnInit {
       await this.authService.register(this.name.trim(), this.email.trim(), this.password);
       await this.router.navigateByUrl(this.getReturnUrl());
     } catch (error) {
-      console.error('Firebase registration failed.', error);
+      console.error('Registration failed.', error);
       this.errorMessage = this.getAuthErrorMessage(error);
     } finally {
       this.isSubmitting = false;
@@ -83,15 +83,21 @@ export class AuthComponent implements OnInit {
         : undefined;
 
     switch (code) {
+      case 'offline/invalid-name':
+        return 'Adj meg egy felhasználónevet.';
       case 'auth/email-already-in-use':
+      case 'offline/email-already-in-use':
         return 'Ez az e-mail-cím már használatban van.';
       case 'auth/invalid-email':
+      case 'offline/invalid-email':
         return 'Adj meg egy érvényes e-mail-címet.';
       case 'auth/weak-password':
+      case 'offline/weak-password':
         return 'A jelszónak legalább 6 karakter hosszúnak kell lennie.';
       case 'auth/invalid-credential':
       case 'auth/user-not-found':
       case 'auth/wrong-password':
+      case 'offline/invalid-credential':
         return 'Hibás e-mail-cím vagy jelszó.';
       case 'auth/too-many-requests':
         return 'Túl sok próbálkozás. Próbáld újra később.';

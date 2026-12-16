@@ -26,6 +26,7 @@ import { offlineDemoMode } from './app-mode';
 })
 export class AppComponent {
   readonly user$: AuthService['user$'];
+  readonly authInitializationError$: AuthService['initializationError$'];
   readonly offlineDemoMode = offlineDemoMode;
   gameNavigationLocked = false;
   isGamePage = false;
@@ -42,6 +43,7 @@ export class AppComponent {
     destroyRef: DestroyRef,
   ) {
     this.user$ = this.authService.user$;
+    this.authInitializationError$ = this.authService.initializationError$;
     this.isGamePage = this.router.url.startsWith('/game');
     this.router.events
       .pipe(
@@ -80,7 +82,7 @@ export class AppComponent {
       await this.authService.logout();
       await this.router.navigateByUrl('/main');
     } catch (error) {
-      console.error('Firebase sign-out failed.', error);
+      console.error('Sign-out failed.', error);
       this.appError = 'A kijelentkezés nem sikerült. Próbáld újra.';
     }
   }

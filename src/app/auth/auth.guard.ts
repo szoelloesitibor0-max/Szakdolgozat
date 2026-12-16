@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 export const authenticatedGuard: CanActivateFn = async (_route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
+  await authService.ready;
   const user = await firstValueFrom(authService.user$);
 
   return user

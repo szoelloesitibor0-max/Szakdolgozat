@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { authenticatedGuard } from './auth/auth.guard';
 import { gameExitGuard } from './game/game.guard';
-import { offlineDemoMode } from './app-mode';
 
 export const routes: Routes = [
     {
@@ -27,12 +26,10 @@ export const routes: Routes = [
         path: "leaderboard",
         loadComponent: () => import("./leaderboard/leaderboard.component").then(c => c.LeaderboardComponent)
     },
-    offlineDemoMode
-      ? { path: 'auth/:action', redirectTo: 'main' }
-      : {
-          path: 'auth/:action',
-          loadComponent: () => import('./auth/auth.component').then(c => c.AuthComponent),
-        },
+    {
+      path: 'auth/:action',
+      loadComponent: () => import('./auth/auth.component').then(c => c.AuthComponent),
+    },
     {
         path: "**",
         redirectTo: "main"

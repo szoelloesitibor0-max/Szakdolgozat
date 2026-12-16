@@ -22,7 +22,7 @@ describe('AppComponent error feedback', () => {
     authService = jasmine.createSpyObj<AuthService>(
       'AuthService',
       ['getCurrentUserId', 'logout'],
-      { user$: EMPTY }
+      { user$: EMPTY, initializationError$: EMPTY, ready: Promise.resolve() }
     );
     gameService = jasmine.createSpyObj<GameService>('GameService', ['forfeitGame']);
     gameService.forfeitGame.and.callFake((_playerId, state) => {

@@ -83,11 +83,11 @@ export class UserService {
 
           if (offlineDemoMode) {
             this.loadingSubject.next(true);
-            return defer(() => of(this.offlineDemo.loadProfile())).pipe(
+            return defer(() => of(this.offlineDemo.loadProfile(authUser.uid))).pipe(
               catchError(error => {
-                console.error('Failed to load the local demo profile.', error);
+                console.error('Failed to load the local test profile.', error);
                 this.errorSubject.next(
-                  'Nem sikerült betölteni a helyi demóprofilt. Ellenőrizd az alkalmazás helyi adatait.'
+                  'Nem sikerült betölteni a helyi profilt. Ellenőrizd az alkalmazás helyi adatait.'
                 );
                 return of(null);
               }),
@@ -252,7 +252,7 @@ export class UserService {
     if (offlineDemoMode) {
       const recorded = this.offlineDemo.recordGameResult(userId, gameId, outcome, mode);
       if (recorded) {
-        this.userSubject.next(this.offlineDemo.loadProfile());
+        this.userSubject.next(this.offlineDemo.loadProfile(userId));
       }
       return recorded;
     }
@@ -344,7 +344,7 @@ export class UserService {
 
   async purchaseStoreItem(itemId: string): Promise<void> {
     if (offlineDemoMode) {
-      this.userSubject.next(this.offlineDemo.purchaseStoreItem(itemId));
+      this.userSubject.next(this.offlineDemo.purchaseStoreItem(this.requireCurrentUserId(), itemId));
       return;
     }
 
@@ -394,7 +394,7 @@ export class UserService {
 
   async equipStoreItem(itemId: string): Promise<void> {
     if (offlineDemoMode) {
-      this.userSubject.next(this.offlineDemo.equipStoreItem(itemId));
+      this.userSubject.next(this.offlineDemo.equipStoreItem(this.requireCurrentUserId(), itemId));
       return;
     }
 
@@ -526,7 +526,7 @@ export class UserService {
 
   private profileLoadErrorMessage(error: unknown): string {
     if (offlineDemoMode) {
-      return 'Nem sikerült betölteni a helyi demóprofilt. Ellenőrizd az alkalmazás helyi adatait.';
+      return 'Nem sikerült betölteni a helyi profilt. Ellenőrizd az alkalmazás helyi adatait.';
     }
     const code = typeof error === 'object' && error !== null && 'code' in error
       ? error.code

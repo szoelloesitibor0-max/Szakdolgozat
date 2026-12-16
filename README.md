@@ -46,10 +46,17 @@ npm run desktop:portable
 
 The executable is written to `release/Svindli-Portable-0.0.0.exe`. It opens
 automatically as a local demo player with seeded profile, coins, and leaderboard
-entries. Game results and store changes persist on that machine. This build
-does not initialize Firebase; login/registration and live Firebase data are not
-available. Its demo data is separate from the online build's account data, and
-the app uses local/system fonts so it does not fetch fonts from the internet.
+entries. The normal registration and login screens are shared with the online
+build, while this build stores test accounts and each profile's game and store
+data locally. The seeded account is `demo@offline.local` with password
+`demo1234`; new accounts can be registered from the same UI.
+
+Offline accounts are test-only, stored on this device, and are not backed by a
+server. Passwords are locally salted and hashed, but this is not production
+authentication and does not protect data from someone with access to the
+device. This build does not initialize Firebase, and its demo data is separate
+from the online build's account data. The app uses local/system fonts so it
+does not fetch fonts from the internet.
 
 ## Code scaffolding
 
